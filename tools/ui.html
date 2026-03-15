@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="bn" data-dark="0">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Context Builder v4.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hljs-light"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" id="hljs-dark" disabled/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+/* Force lighter Lucide icon stroke globally */
+svg.lucide { stroke-width: 1.5 !important; }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+
+<!-- ═══ HEADER ══════════════════════════════════════════════ -->
+<header>
+  <div class="hmark"><i data-lucide="zap" style="width:16px;height:16px"></i></div>
+  <div class="hname">AI <span>Context</span> Builder <span class="hver">v4.0</span></div>
+  <div class="hdiv"></div>
+  <div class="hlive"><span class="hdot"></span>Live</div>
+  <div class="hroot" id="rbdg">...</div>
+  <div class="sp"></div>
+  <!-- Tree controls -->
+  <button class="hbtn" id="expBtn"><i data-lucide="folder-open" style="width:13px;height:13px"></i> Expand</button>
+  <button class="hbtn" id="colBtn"><i data-lucide="folder-closed" style="width:13px;height:13px"></i> Collapse</button>
+
+  <!-- Postman API Key inline -->
+  <div class="h-pm-wrap" id="hPmWrap">
+    <svg viewBox="0 0 32 32" style="width:13px;height:13px;flex-shrink:0" fill="#ff6c37"><path d="M16 0C7.163 0 0 7.163 0 16s7.163 16 16 16 16-7.163 16-16S24.837 0 16 0zm.717 4.755l.01.01a11.217 11.217 0 017.744 4.52l-7.754-4.53zm-1.44 0L7.53 9.286a11.217 11.217 0 017.748-4.531zM4.755 15.283l4.53-7.753a11.217 11.217 0 010 15.493zm1.01 8.21a11.217 11.217 0 01-1-1.01l7.754 4.53a11.217 11.217 0 01-6.754-3.52zm10.235 4.51l-.01-.01a11.217 11.217 0 01-7.744-4.52l7.754 4.53zm1.44 0l7.754-4.531a11.217 11.217 0 01-7.748 4.531zm10.8-8.21l-4.53 7.753a11.217 11.217 0 000-15.493zm-1.01-8.21a11.217 11.217 0 011 1.01l-7.754-4.53a11.217 11.217 0 016.754 3.52z"/></svg>
+    <input type="password" id="postmanKey" class="h-pm-input" placeholder="Postman API Key..." autocomplete="off"/>
+    <button class="hbtn h-pm-save" id="saveTestPostmanKey" style="color:#ff6c37;border-color:color-mix(in srgb,#ff6c37 30%,transparent)">
+      <i data-lucide="plug" style="width:12px;height:12px"></i> Save & Test
+    </button>
+    <span class="h-pm-dot" id="hPmDot" title=""></span>
+  </div>
+
+  <!-- Utility icon group -->
+  <div class="hbtn-group">
+    <!-- AI Instructions -->
+    <button class="hbtn-ic" id="instrBtn" title="AI Instructions"><i data-lucide="bot" style="width:13px;height:13px"></i></button>
+    <!-- Clear storage -->
+    <button class="hbtn-ic" id="clearStorageBtn" title="Clear Storage"><i data-lucide="trash-2" style="width:13px;height:13px"></i></button>
+    <button class="hbtn-ic" id="exportBtn" title="Export Config"><i data-lucide="download" style="width:13px;height:13px"></i></button>
+    <button class="hbtn-ic" id="importBtnHdr" title="Import Config"><i data-lucide="upload" style="width:13px;height:13px"></i></button>
+    <button class="hbtn-ic" id="darkBtn" title="Dark Mode"><i data-lucide="moon" style="width:13px;height:13px"></i></button>
+  </div>
+</header>
+
+<!-- AI INSTRUCTIONS MODAL -->
+<div class="modal" id="instrModal">
+  <div class="modal-box" style="max-width:560px">
+    <div class="modal-hd">
+      <div class="modal-title"><i data-lucide="bot" style="width:16px;height:16px"></i> AI Instructions</div>
+      <button class="modal-cls" onclick="closeModal('instrModal')"><i data-lucide="x" style="width:14px;height:14px"></i></button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+        <span style="font-size:11px;color:var(--text3);font-weight:600">Language:</span>
+        <select class="vsel" id="instrLangSel" style="width:90px">
+          <option value="bn">বাংলা</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+      <div id="instrList" class="instr-list"></div>
+      <button class="addbtn" id="addInstrBtn" style="padding:10px;margin-top:8px"><i data-lucide="plus" style="width:13px;height:13px"></i> Add Instruction</button>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-primary" onclick="closeModal('instrModal')">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- CLEAR STORAGE MODAL -->
+<div class="modal" id="clearStorageModal">
+  <div class="modal-box" style="max-width:400px">
+    <div class="modal-hd">
+      <div class="modal-title"><i data-lucide="trash-2" style="width:16px;height:16px"></i> Clear Storage</div>
+      <button class="modal-cls" onclick="closeModal('clearStorageModal')"><i data-lucide="x" style="width:14px;height:14px"></i></button>
+    </div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:10px;padding-bottom:8px">
+      <div style="font-size:12px;color:var(--text2);margin-bottom:4px">কোনটা clear করবে? Clear করার পর page refresh হবে।</div>
+      <button class="addbtn dng" id="clearStateBtn" style="padding:12px;font-size:12px;justify-content:flex-start;gap:8px">
+        <i data-lucide="database" style="width:13px;height:13px"></i>
+        <div style="text-align:left"><div style="font-weight:700">App State</div><div style="font-size:10px;opacity:.7">cb4_state — সব APIs, templates, settings</div></div>
+      </button>
+      <button class="addbtn dng" id="clearPmKeyBtn" style="padding:12px;font-size:12px;justify-content:flex-start;gap:8px">
+        <i data-lucide="key" style="width:13px;height:13px"></i>
+        <div style="text-align:left"><div style="font-weight:700">Postman API Key</div><div style="font-size:10px;opacity:.7">cb4_postman_key — localStorage থেকে মুছবে</div></div>
+      </button>
+      <button class="addbtn dng" id="clearAllStorageBtn" style="padding:12px;font-size:12px;border-color:#ef4444;color:#ef4444;justify-content:flex-start;gap:8px">
+        <i data-lucide="alert-triangle" style="width:13px;height:13px"></i>
+        <div style="text-align:left"><div style="font-weight:700">Clear Everything</div><div style="font-size:10px;opacity:.7">সব কিছু মুছবে — fresh start</div></div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ENV VAR AUTOCOMPLETE -->
+<div id="varAc" class="var-ac"></div>
+
+<!-- ═══ LAYOUT ═══════════════════════════════════════════════ -->
+<div class="layout" id="layout">
+
+  <!-- LEFT PANEL -->
+  <div class="left" id="leftPanel">
+    <!-- Left panel tabs: Files | API List -->
+    <div class="lpanel-tabs">
+      <button class="lpanel-tab on" data-lp="files"><i data-lucide="files" style="width:12px;height:12px"></i> Files</button>
+      <button class="lpanel-tab" data-lp="apilist"><i data-lucide="link" style="width:12px;height:12px"></i> API List <span id="lpApiCnt" style="background:var(--accent-bg);color:var(--accent);border-radius:99px;padding:0 5px;font-size:9px;font-weight:800"></span></button>
+      <button class="lpanel-tab" data-lp="github"><i data-lucide="github" style="width:12px;height:12px"></i> GitHub <span id="lpGhCnt" style="background:var(--accent-bg);color:var(--accent);border-radius:99px;padding:0 5px;font-size:9px;font-weight:800"></span></button>
+    </div>
+
+    <!-- FILES panel -->
+    <div class="lpanel-content on" id="lp-files">
+    <!-- Actions bar (replaces redundant phd header) -->
+    <div class="phd">
+      <div class="pacts" style="gap:6px">
+        <button class="ib" id="selAllBtn" title="Select All"><i data-lucide="check-square" style="width:13px;height:13px"></i></button>
+        <button class="ib dng" id="clrSelBtn" title="Clear Selection"><i data-lucide="x" style="width:13px;height:13px"></i></button>
+      </div>
+      <div class="tstats" style="padding:0;background:none;border:none;flex:1;display:flex;justify-content:flex-end">
+        <div class="srow" style="gap:10px">
+          <div class="st">Files: <b id="sF">—</b></div>
+          <div class="st">Sel: <b id="sS">0</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="srch">
+      <div class="srch-wrap">
+        <i data-lucide="search" style="width:12px;height:12px"></i>
+        <input type="text" id="srchInput" placeholder="Search files..."/>
+      </div>
+    </div>
+    <div class="tw" id="tw"><div style="padding:20px;text-align:center;color:var(--text3);font-size:12px;font-family:var(--mono)">Connecting...</div></div>
+    <div class="clog" id="clog"><div class="clt">Changed</div><div class="cli" id="cli">—</div></div>
+    <div class="recent-sec" id="recentSec" style="display:none">
+      <div class="recent-title"><i data-lucide="clock" style="width:10px;height:10px;display:inline;margin-right:3px"></i>Recent</div>
+      <div id="recentList"></div>
+    </div>
+    <div class="selarea" id="selarea">
+      <div class="selttl"><i data-lucide="check-circle-2" style="width:12px;height:12px"></i> Selected</div>
+      <div class="selchips" id="selchips"></div>
+    </div>
+    </div><!-- end lp-files -->
+
+    <!-- API LIST panel -->
+    <div class="lpanel-content" id="lp-apilist">
+      <div class="phd">
+        <div class="ptitle"><i data-lucide="link" style="width:14px;height:14px"></i> API List</div>
+        <div class="pacts">
+          <button class="ib" id="lpQuickSyncBtn" title="Quick Sync — Postman থেকে নতুন/আপডেট pull করো" style="display:none"><i data-lucide="refresh-cw" style="width:13px;height:13px"></i></button>
+          <button class="ib" id="lpApiImportBtn" title="Import from Postman"><i data-lucide="mail" style="width:13px;height:13px"></i><span class="badge-dot"></span></button>
+        </div>
+      </div>
+      <div class="srch">
+        <div class="srch-wrap">
+          <i data-lucide="search" style="width:12px;height:12px"></i>
+          <input type="text" id="apiSrchInput" placeholder="Search APIs..."/>
+        </div>
+      </div>
+      <div class="atree" id="atree"><div class="atree-empty">API import করো অথবা endpoint যোগ করো</div></div>
+    </div><!-- end lp-apilist -->
+
+    <!-- GITHUB PANEL -->
+    <div class="lpanel-content" id="lp-github">
+      <!-- Token bar -->
+      <div class="phd" style="gap:6px;flex-wrap:nowrap">
+        <svg viewBox="0 0 16 16" style="width:13px;height:13px;flex-shrink:0;fill:currentColor;color:var(--text3)"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        <input type="password" id="ghToken" placeholder="GitHub Personal Access Token (optional)..."
+          style="flex:1;border:none;background:transparent;font-size:11px;font-family:var(--mono);
+                 color:var(--text);outline:none;padding:0;min-width:0"/>
+        <button class="hbtn h-pm-save" id="saveGhToken"
+          style="color:var(--accent);border-color:color-mix(in srgb,var(--accent) 30%,transparent);white-space:nowrap;flex-shrink:0">
+          <i data-lucide="plug" style="width:12px;height:12px"></i> Save
+        </button>
+        <span class="h-pm-dot" id="ghTokenDot" style="display:none;width:6px;height:6px;border-radius:50%;flex-shrink:0"></span>
+      </div>
+
+      <!-- Repo input -->
+      <div style="padding:8px 10px;border-bottom:1px solid var(--border);background:var(--bg2);flex-shrink:0">
+        <div class="im">
+          <input type="text" id="ghRepoInput" placeholder="owner/repo  বা  GitHub URL"
+            style="flex:1;border:none!important;box-shadow:none!important;font-size:12px;padding:7px 10px"/>
+          <button class="msm" id="ghLoadBtn" title="Load repo tree"
+            style="border:none;border-left:1px solid var(--border);border-radius:0;width:36px;height:36px;flex-shrink:0">
+            <i data-lucide="git-branch" style="width:13px;height:13px"></i>
+          </button>
+        </div>
+        <!-- Branch selector -->
+        <div id="ghBranchRow" style="display:none;margin-top:7px;display:none;align-items:center;gap:6px">
+          <i data-lucide="git-branch" style="width:11px;height:11px;color:var(--text3);flex-shrink:0"></i>
+          <select id="ghBranchSel" class="vsel" style="flex:1;font-size:11px"></select>
+          <button class="ib" id="ghRefreshBtn" title="Refresh">
+            <i data-lucide="refresh-cw" style="width:12px;height:12px"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Saved repos -->
+      <div id="ghRepoList" style="display:none;border-bottom:1px solid var(--border);
+        padding:6px 10px;flex-shrink:0;max-height:90px;overflow-y:auto"></div>
+
+      <!-- Search -->
+      <div class="srch">
+        <div class="srch-wrap">
+          <i data-lucide="search" style="width:12px;height:12px"></i>
+          <input type="text" id="ghSrchInput" placeholder="Search files..."/>
+        </div>
+      </div>
+
+      <!-- File tree -->
+      <div class="tw" id="ghTw">
+        <div style="padding:28px 16px;text-align:center;color:var(--text3);font-size:12px;line-height:1.8">
+          <i data-lucide="github" style="width:28px;height:28px;display:block;margin:0 auto 10px;color:var(--border2)"></i>
+          repo URL দাও এবং Load চাপো<br>
+          <span style="font-size:10px;opacity:.7">e.g. facebook/react  বা  https://github.com/owner/repo</span>
+        </div>
+      </div>
+
+      <!-- Bottom stats -->
+      <div id="ghStats" style="display:none;padding:6px 12px;border-top:1px solid var(--border);
+        background:var(--bg2);flex-shrink:0">
+        <div class="srow" style="gap:10px;justify-content:space-between">
+          <div class="st">Files: <b id="ghF">—</b></div>
+          <div class="st">Selected: <b id="ghS" style="color:var(--accent)">0</b></div>
+          <div class="st" id="ghRateInfo" style="display:none">API: <b id="ghRate">—</b></div>
+        </div>
+      </div>
+    </div><!-- end lp-github -->
+  </div>
+
+  <!-- RESIZER -->
+  <div class="resizer" id="resizer"></div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right" id="rightPanel">
+    <div class="tabs-wrap">
+      <div class="tabs">
+        <div class="tab on" data-t="task"><i data-lucide="clipboard-edit" style="width:14px;height:14px"></i> Task</div>
+        <div class="tab" data-t="apis"><i data-lucide="link" style="width:14px;height:14px"></i> APIs <span class="tbdg" id="atbdg" data-v="0">0</span></div>
+        <div class="tab" data-t="auth"><i data-lucide="lock" style="width:14px;height:14px"></i> Login <span class="tbdg" id="authtbdg" data-v="0" style="background:color-mix(in srgb,#818cf8 15%,transparent);color:#818cf8">0</span></div>
+        <div class="tab" data-t="tpl"><i data-lucide="bookmark" style="width:14px;height:14px"></i> Templates</div>
+        <div class="tab" data-t="out"><i data-lucide="zap" style="width:14px;height:14px"></i> Context</div>
+        <div class="tab" data-t="hist"><i data-lucide="history" style="width:14px;height:14px"></i> History</div>
+      </div>
+    </div>
+
+<!-- split view removed -->
+
+    <div id="mainPanes" style="display:flex;flex-direction:column;flex:1;overflow:hidden;min-height:0">
+    <div class="panes">
+
+      <!-- ── TASK TAB ── -->
+      <div class="pane on" id="p-task">
+        <div class="slbl">Project Info</div>
+        <div class="card"><div class="cbdy">
+          <div class="frow">
+            <div class="fld"><label>Feature / Module</label>
+              <div class="im"><input type="text" id="pName" placeholder="e.g. Product Module"/><button class="msm im-mic" id="mic-pName"><i data-lucide="mic" style="width:14px;height:14px"></i></button></div>
+            </div>
+            <div class="fld"><label>Base API URL</label>
+              <div class="im"><input type="text" id="bUrl" placeholder="https://api.example.com/v1"/><button class="msm im-mic" id="mic-bUrl"><i data-lucide="mic" style="width:14px;height:14px"></i></button></div>
+            </div>
+          </div>
+        </div></div>
+
+        <div class="slbl">Context Type</div>
+        <div class="ctx-card">
+          <div class="ctxrow">
+            <button class="cc on" data-t="feature"><i data-lucide="sparkles" style="width:13px;height:13px"></i> New Feature</button>
+            <button class="cc" data-t="bug"><i data-lucide="bug" style="width:13px;height:13px"></i> Bug Fix</button>
+            <button class="cc" data-t="refactor"><i data-lucide="recycle" style="width:13px;height:13px"></i> Refactor</button>
+            <button class="cc" data-t="api"><i data-lucide="webhook" style="width:13px;height:13px"></i> API Integration</button>
+            <button class="cc" data-t="ui"><i data-lucide="palette" style="width:13px;height:13px"></i> UI Change</button>
+            <button class="cc" data-t="test"><i data-lucide="flask-conical" style="width:13px;height:13px"></i> Testing</button>
+          </div>
+        </div>
+
+        <div class="vbar" id="vbar">
+          <div class="wv"><div class="wb"></div><div class="wb"></div><div class="wb"></div><div class="wb"></div><div class="wb"></div></div>
+          <span class="vstxt" id="vstxt"><i data-lucide="mic" style="width:13px;height:13px;display:inline;margin-right:4px"></i> যেকোনো field-এর পাশের মাইক চাপো</span>
+          <div style="display:flex;gap:6px;align-items:center">
+            <select class="vsel" id="lsel">
+              <option value="bn-BD" selected>বাংলা</option>
+              <option value="bn-IN">বাং-IN</option>
+              <option value="en-US">English</option>
+              <option value="hi-IN">हिंदी</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="slbl">Task Description</div>
+        <div class="card"><div class="cbdy" style="padding-bottom:12px">
+          <div class="fld">
+            <label>কী করতে হবে?</label>
+            <div class="taw" style="margin-top:5px">
+              <textarea id="tDesc" rows="5" placeholder="🎙 বাটন চাপো বা সরাসরি লেখো&#10;&#10;উদাহরণ: প্রোডাক্ট লিস্টে ইনফিনিট স্ক্রোল লাগবে।"></textarea>
+              <button class="tamb" id="mic-tDesc"><i data-lucide="mic" style="width:13px;height:13px"></i></button>
+            </div>
+          </div>
+        </div></div>
+
+        <div class="slbl">Extra Notes</div>
+        <div class="card"><div class="cbdy" style="padding-bottom:12px">
+          <div class="fld">
+            <label>Constraints / Extra Info</label>
+            <div class="taw" style="margin-top:5px">
+              <textarea id="xNotes" rows="3" placeholder="Constraint, existing patterns, কী করা যাবে না..."></textarea>
+              <button class="tamb" id="mic-xNotes"><i data-lucide="mic" style="width:13px;height:13px"></i></button>
+            </div>
+          </div>
+        </div></div>
+      </div>
+
+      <!-- ── APIs TAB ── -->
+      <div class="pane" id="p-apis">
+        <div class="atbar">
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="slbl" style="margin-bottom:0">API Endpoints</div>
+            <span class="acnt" id="acnt">0</span>
+          </div>
+          <div style="display:flex;gap:5px">
+            <button class="ib" id="postmanImportBtn" title="Import from Postman"><i data-lucide="mail" style="width:13px;height:13px"></i><span class="badge-dot"></span></button>
+            <button class="ib" id="curlImportBtn" title="Import cURL"><i data-lucide="terminal" style="width:13px;height:13px"></i></button>
+            <button class="ib" id="oasImportBtn" title="Import OpenAPI/Swagger"><i data-lucide="file-json" style="width:13px;height:13px"></i></button>
+            <button class="ib" id="colApisBtn" title="Collapse All"><i data-lucide="fold-vertical" style="width:13px;height:13px"></i></button>
+            <button class="ib dng" id="clrApisBtn" title="Clear All"><i data-lucide="trash-2" style="width:13px;height:13px"></i></button>
+          </div>
+        </div>
+        <div class="tip"><i data-lucide="lightbulb" style="width:14px;height:14px;flex-shrink:0;margin-top:1px"></i>
+          <span>cURL বা OpenAPI import করতে উপরের বাটন ব্যবহার করো। <b>{{'{{token}}'}} বা {{baseUrl}}</b> লিখলে Environment Variables থেকে replace হবে।</span>
+        </div>
+        <div id="apiList"></div>
+        <button class="addbtn" id="addApiBtn"><i data-lucide="plus" style="width:14px;height:14px"></i> Add Endpoint</button>
+      </div>
+
+      <!-- ── LOGIN/AUTH TAB ── -->
+      <div class="pane" id="p-auth">
+        <div class="atbar">
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="slbl" style="margin-bottom:0;color:#818cf8"><i data-lucide="lock" style="width:13px;height:13px;display:inline;margin-right:4px"></i> Auth / Login APIs</div>
+            <span class="acnt" id="authcnt" style="background:color-mix(in srgb,#818cf8 15%,transparent);border-color:color-mix(in srgb,#818cf8 30%,transparent);color:#818cf8">0</span>
+          </div>
+          <div style="display:flex;gap:5px">
+            <button class="ib" id="colAuthApisBtn" title="Collapse All"><i data-lucide="fold-vertical" style="width:13px;height:13px"></i></button>
+          </div>
+        </div>
+        <div class="tip" style="border-color:color-mix(in srgb,#818cf8 30%,transparent);background:color-mix(in srgb,#818cf8 8%,var(--bg2));color:#818cf8">
+          <i data-lucide="lock" style="width:14px;height:14px;flex-shrink:0;margin-top:1px"></i>
+          <span>এখানে <b>Auth/Login APIs</b> থাকবে। বাম পাশের API List থেকে 🔐 মার্ক করা endpoint গুলো এখানে open হবে।</span>
+        </div>
+        <div id="authApiList"></div>
+        <button class="addbtn" id="addAuthApiBtn" style="border-color:color-mix(in srgb,#818cf8 40%,transparent);color:#818cf8"><i data-lucide="plus" style="width:14px;height:14px"></i> Add Login Endpoint</button>
+      </div>
+
+      <!-- ── TEMPLATES TAB ── -->
+      <div class="pane" id="p-tpl">
+        <div class="slbl">Save Current State as Template</div>
+        <div class="save-tpl-form"><div class="frow full" style="margin-bottom:0">
+          <div class="fld"><label>Template Name</label>
+            <div class="im">
+              <input type="text" id="tplName" placeholder="e.g. Product CRUD Feature"/>
+              <button class="btn-primary" id="saveTplBtn" style="padding:10px 16px;white-space:nowrap;border-radius:0;border-left:1.5px solid var(--border)">Save</button>
+            </div>
+          </div>
+        </div></div>
+        <div class="slbl">Saved Templates</div>
+        <div id="tplGrid" class="tpl-grid"></div>
+      </div>
+
+      <!-- ── CONTEXT TAB ── -->
+      <div class="pane" id="p-out">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <div class="slbl" style="margin-bottom:0">Output Model</div>
+          <div class="model-row" style="margin-bottom:0">
+            <button class="model-btn on" data-m="claude"><i data-lucide="bot" style="width:12px;height:12px"></i> Claude</button>
+            <button class="model-btn" data-m="gpt"><i data-lucide="sparkles" style="width:12px;height:12px"></i> GPT-4</button>
+            <button class="model-btn" data-m="gemini"><i data-lucide="diamond" style="width:12px;height:12px"></i> Gemini</button>
+          </div>
+        </div>
+
+        <div class="dup-warn" id="dupWarn"><i data-lucide="alert-triangle" style="width:14px;height:14px;flex-shrink:0;margin-top:1px"></i><span id="dupMsg"></span></div>
+        <div class="score-bar" id="scoreBar" style="display:none">
+          <div class="score-title"><i data-lucide="bar-chart-2" style="width:13px;height:13px"></i> Context Score — <span class="score-total" id="scoreTot">0%</span></div>
+          <div class="score-items" id="scoreItems"></div>
+        </div>
+        <div class="ostats" id="ostats" style="display:none">
+          <div class="ostat"><i data-lucide="braces" style="width:12px;height:12px"></i> Tokens: <b id="oT">—</b></div>
+          <div class="ostat"><i data-lucide="file-code" style="width:12px;height:12px"></i> Files: <b id="oF">—</b></div>
+          <div class="ostat"><i data-lucide="link" style="width:12px;height:12px"></i> APIs: <b id="oA">—</b></div>
+          <div class="ostat"><i data-lucide="clock" style="width:12px;height:12px"></i> <b id="oTime">—</b></div>
+        </div>
+        <pre class="outbox" id="outbox"><span style="color:var(--text3);font-style:italic">Context এখনো generate হয়নি।
+নিচের ⚡ Generate বাটন চাপো।</span></pre>
+      </div>
+
+      <!-- ── HISTORY TAB ── -->
+      <div class="pane" id="p-hist">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <div class="slbl" style="margin-bottom:0">Context History</div>
+          <button class="ib dng" id="clrHistBtn" title="Clear History"><i data-lucide="trash-2" style="width:13px;height:13px"></i></button>
+        </div>
+        <div id="histList" class="hist-list"></div>
+      </div>
+
+      <!-- Settings pane removed — functionality moved to header -->
+      <div class="pane" id="p-sett" style="display:none">
+        <div id="postmanStatus" style="display:none"></div>
+        <button class="toggle" id="darkToggle" style="display:none"></button>
+        <button class="toggle" id="splitToggle" style="display:none"></button>
+        <button class="addbtn" id="savePostmanKey" style="display:none"></button>
+        <button class="addbtn" id="testPostmanKey" style="display:none"></button>
+        <button id="exportFull" style="display:none"></button>
+        <input type="file" accept=".json" id="importFile" style="display:none"/>
+      </div>
+
+    </div><!-- /panes -->
+
+    <!-- BOTTOM BAR -->
+    <div class="bottom" id="bottomBar">
+      <button class="gbtn" id="genBtn"><i data-lucide="zap" style="width:16px;height:16px"></i> Generate AI Context</button>
+      <button class="cpbtn" id="cpBtn"><i data-lucide="copy" style="width:14px;height:14px"></i> Copy</button>
+    </div>
+    </div><!-- /mainPanes -->
+  </div>
+
+  <!-- ENV VARS RESIZER -->
+  <div class="env-resizer" id="envResizer"></div>
+
+  <!-- ENV VARS PANEL -->
+  <div class="env-panel" id="envPanel">
+    <div class="env-panel-hd">
+      <div class="env-panel-title">
+        <i data-lucide="key" style="width:12px;height:12px"></i>
+        Env Variables
+        <span id="envCnt" style="background:var(--accent-bg);color:var(--accent);border-radius:99px;padding:0 6px;font-size:9px;font-weight:800"></span>
+      </div>
+      <button class="ib" id="addEnvBtn" title="Add Variable" style="width:26px;height:26px;border-radius:6px">
+        <i data-lucide="plus" style="width:12px;height:12px"></i>
+      </button>
+    </div>
+    <div class="env-info-mini"><b>{{varName}}</b> লিখলে context-এ replace হবে</div>
+    <div class="srch" style="padding:8px 10px;border-bottom:1px solid var(--border);flex-shrink:0">
+      <div class="srch-wrap">
+        <i data-lucide="search" style="width:11px;height:11px"></i>
+        <input type="text" id="envSrchInput" placeholder="Search variables..." style="padding:6px 8px 6px 28px;font-size:11px"/>
+      </div>
+    </div>
+    <div class="env-panel-body">
+      <div id="envList"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FILE PREVIEW MODAL -->
+<div class="fpo" id="fpo">
+  <div class="fpm">
+    <div class="fphd">
+      <span id="fpIcon"></span>
+      <span class="fp-path" id="fpPath">—</span>
+      <span class="fp-ext" id="fpExt">txt</span>
+      <button class="fp-add" id="fpAdd"><i data-lucide="check-square" style="width:13px;height:13px"></i> Add</button>
+      <button class="fp-cls" id="fpCls"><i data-lucide="x" style="width:14px;height:14px"></i></button>
+    </div>
+    <div class="fp-meta" id="fpMeta"></div>
+    <div class="fp-body" id="fpBody"><div class="fp-note">Loading...</div></div>
+  </div>
+</div>
+
+<!-- cURL IMPORT MODAL -->
+<div class="modal" id="curlModal">
+  <div class="modal-box">
+    <div class="modal-hd">
+      <div class="modal-title"><i data-lucide="terminal" style="width:16px;height:16px"></i> Import from cURL</div>
+      <button class="modal-cls" onclick="closeModal('curlModal')"><i data-lucide="x" style="width:14px;height:14px"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="fld" style="margin-bottom:10px"><label>cURL Command paste করো</label>
+        <textarea id="curlInput" rows="8" placeholder="curl -X POST https://api.example.com/users \&#10;  -H 'Authorization: Bearer token' \&#10;  -H 'Content-Type: application/json' \&#10;  -d '{&quot;name&quot;:&quot;test&quot;}'"></textarea>
+      </div>
+      <div class="import-status" id="curlStatus"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('curlModal')">Cancel</button>
+      <button class="btn-primary" id="curlImportOk"><i data-lucide="check" style="width:13px;height:13px"></i> Import</button>
+    </div>
+  </div>
+</div>
+
+<!-- OpenAPI IMPORT MODAL -->
+<div class="modal" id="oasModal">
+  <div class="modal-box">
+    <div class="modal-hd">
+      <div class="modal-title"><i data-lucide="file-json" style="width:16px;height:16px"></i> Import OpenAPI / Swagger</div>
+      <button class="modal-cls" onclick="closeModal('oasModal')"><i data-lucide="x" style="width:14px;height:14px"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="fld" style="margin-bottom:10px"><label>OpenAPI JSON paste করো (v2/v3)</label>
+        <textarea id="oasInput" rows="12" placeholder='{"openapi":"3.0.0","paths":{"/users":{"get":{"summary":"List users"}}}}'></textarea>
+      </div>
+      <div class="import-status" id="oasStatus"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('oasModal')">Cancel</button>
+      <button class="btn-primary" id="oasImportOk"><i data-lucide="check" style="width:13px;height:13px"></i> Import</button>
+    </div>
+  </div>
+</div>
+
+<!-- POSTMAN IMPORT MODAL -->
+<div class="modal" id="postmanModal">
+  <div class="modal-box" style="max-width:900px;height:85vh;display:flex;flex-direction:column">
+    <div class="modal-hd">
+      <div class="modal-title">
+        <svg viewBox="0 0 32 32" style="width:16px;height:16px" fill="#ff6c37"><path d="M16 0C7.163 0 0 7.163 0 16s7.163 16 16 16 16-7.163 16-16S24.837 0 16 0zm.717 4.755l.01.01a11.217 11.217 0 017.744 4.52l-7.754-4.53zm-1.44 0L7.53 9.286a11.217 11.217 0 017.748-4.531zM4.755 15.283l4.53-7.753a11.217 11.217 0 010 15.493zm1.01 8.21a11.217 11.217 0 01-1-1.01l7.754 4.53a11.217 11.217 0 01-6.754-3.52zm10.235 4.51l-.01-.01a11.217 11.217 0 01-7.744-4.52l7.754 4.53zm1.44 0l7.754-4.531a11.217 11.217 0 01-7.748 4.531zm10.8-8.21l-4.53 7.753a11.217 11.217 0 000-15.493zm-1.01-8.21a11.217 11.217 0 011 1.01l-7.754-4.53a11.217 11.217 0 016.754 3.52z"/></svg>
+        Import from Postman
+      </div>
+      <button class="modal-cls" onclick="closeModal('postmanModal')"><i data-lucide="x" style="width:14px;height:14px"></i></button>
+    </div>
+    <div class="modal-body" style="padding:0">
+
+      <!-- ── RESUME PANE (shown when cache exists) ── -->
+      <div id="pmResumePane" style="display:none;padding:20px">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+          <div style="width:36px;height:36px;border-radius:8px;background:color-mix(in srgb,#ff6c37 12%,transparent);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <i data-lucide="check-circle-2" style="width:18px;height:18px;color:#ff6c37"></i>
+          </div>
+          <div>
+            <div style="font-size:13px;font-weight:700;color:var(--text)">Postman Synced</div>
+            <div style="font-size:11px;color:var(--text3)">নিচের data cached আছে — সরাসরি use করো</div>
+          </div>
+        </div>
+        <div id="pmResumeInfo" style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:16px"></div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button class="btn-primary" id="pmResumeRefreshCol" style="width:100%;justify-content:center">
+            <i data-lucide="refresh-cw" style="width:13px;height:13px"></i> Same collection re-sync করো
+          </button>
+          <button class="btn-secondary" id="pmResumeChangeCol" style="width:100%;justify-content:center">
+            <i data-lucide="folder-open" style="width:13px;height:13px"></i> অন্য collection বেছে নাও
+          </button>
+          <button class="btn-secondary" id="pmResumeChangeEnv" style="width:100%;justify-content:center">
+            <i data-lucide="settings-2" style="width:13px;height:13px"></i> Environment variables update করো
+          </button>
+        </div>
+      </div>
+
+      <!-- Step indicator -->
+      <div id="pmSteps" style="display:flex;border-bottom:1px solid var(--border);background:var(--bg3)">
+        <div class="pm-step on" data-s="1" style="flex:1;padding:12px;text-align:center;font-size:11px;font-weight:700;border-bottom:2px solid var(--accent);color:var(--accent)">
+          1. Workspace
+        </div>
+        <div class="pm-step" data-s="2" style="flex:1;padding:12px;text-align:center;font-size:11px;font-weight:700;border-bottom:2px solid transparent;color:var(--text3)">
+          2. Collection
+        </div>
+        <div class="pm-step" data-s="3" style="flex:1;padding:12px;text-align:center;font-size:11px;font-weight:700;border-bottom:2px solid transparent;color:var(--text3)">
+          3. Requests
+        </div>
+      </div>
+
+      <!-- Step 1: Workspaces -->
+      <div id="pmPane1" style="padding:16px">
+        <div style="font-size:12px;color:var(--text2);margin-bottom:12px">তোমার Postman Workspace select করো:</div>
+        <div id="pmWorkspaceList" style="display:flex;flex-direction:column;gap:6px;max-height:320px;overflow-y:auto">
+          <div style="text-align:center;padding:30px;color:var(--text3);font-size:12px">
+            <i data-lucide="loader" style="width:20px;height:20px;animation:spin 1s linear infinite;margin-bottom:8px;display:block;margin-left:auto;margin-right:auto"></i>
+            Loading workspaces...
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Collections -->
+      <div id="pmPane2" style="padding:16px;display:none">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+          <button onclick="pmGoStep(1)" style="background:none;border:none;color:var(--accent);font-size:12px;font-weight:700;display:flex;align-items:center;gap:4px;cursor:pointer">
+            <i data-lucide="arrow-left" style="width:13px;height:13px"></i> Back
+          </button>
+          <div style="font-size:12px;color:var(--text2)"><span id="pmSelWorkspaceName" style="font-weight:700;color:var(--text)"></span> — Collection select করো:</div>
+        </div>
+        <div id="pmCollectionList" style="display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto"></div>
+      </div>
+
+      <!-- Step 3: Requests preview + import -->
+      <div id="pmPane3" style="padding:16px;display:none;flex-direction:column;gap:10px;flex:1;min-height:0">
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+          <button onclick="pmGoStep(2)" style="background:none;border:none;color:var(--accent);font-size:12px;font-weight:700;display:flex;align-items:center;gap:4px;cursor:pointer">
+            <i data-lucide="arrow-left" style="width:13px;height:13px"></i> Back
+          </button>
+          <span style="font-size:12px;color:var(--text2)"><b id="pmSelColName" style="color:var(--text)"></b></span>
+          <div style="margin-left:auto;display:flex;gap:5px">
+            <button onclick="pmSelectAllRequests(true)" style="font-size:10px;font-weight:700;background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:3px 9px;color:var(--text2);cursor:pointer">All</button>
+            <button onclick="pmSelectAllRequests(false)" style="font-size:10px;font-weight:700;background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:3px 9px;color:var(--text2);cursor:pointer">None</button>
+          </div>
+        </div>
+        <div id="pmEnvRow" style="display:none;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 12px;flex-shrink:0">
+          <i data-lucide="globe" style="width:14px;height:14px;color:var(--accent);flex-shrink:0"></i>
+          <span style="font-size:11px;font-weight:700;color:var(--text2);white-space:nowrap">Environment:</span>
+          <select id="pmEnvSel" style="flex:1;font-size:11px;border:1px solid var(--border);border-radius:5px;background:var(--bg2);color:var(--text);padding:3px 6px;font-family:var(--mono)">
+            <option value="">— None (use raw values) —</option>
+          </select>
+          <button id="pmImportEnvBtn" style="font-size:10px;font-weight:700;background:var(--accent);color:#fff;border:none;border-radius:5px;padding:4px 10px;cursor:pointer;white-space:nowrap">Import Vars</button>
+        </div>
+        <div style="position:relative;flex-shrink:0">
+          <i data-lucide="search" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:13px;height:13px;color:var(--text3);pointer-events:none"></i>
+          <input type="text" id="pmSearch" placeholder="Search requests..." style="width:100%;padding:8px 10px 8px 32px;font-size:12px;border:1px solid var(--border);border-radius:8px;background:var(--bg2);color:var(--text);font-family:var(--mono);outline:none"/>
+        </div>
+        <div id="pmRequestList" style="overflow-y:auto;flex:1;min-height:200px"></div>
+        <div id="pmImportSummary" style="font-size:11px;color:var(--text3);font-family:var(--mono);padding:8px 10px;background:var(--bg3);border-radius:6px;border:1px solid var(--border);flex-shrink:0">0 requests selected</div>
+      </div>
+
+      <!-- Error / No key -->
+      <div id="pmNoKey" style="padding:30px;text-align:center;display:none">
+        <i data-lucide="key" style="width:28px;height:28px;color:var(--text3);margin-bottom:10px;display:block;margin-left:auto;margin-right:auto"></i>
+        <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px">Postman API Key নেই</div>
+        <div style="font-size:11px;color:var(--text2);margin-bottom:14px">Settings tab → Postman Integration → API Key দাও</div>
+        <button class="btn-primary" onclick="closeModal('postmanModal');switchTab('sett')">Settings-এ যাও</button>
+      </div>
+
+    </div>
+    <div class="modal-footer" id="pmFooter" style="display:none">
+      <button class="btn-secondary" onclick="closeModal('postmanModal')">Cancel</button>
+      <button class="btn-primary" id="pmImportBtn" style="background:#ff6c37;display:flex;align-items:center;gap:6px">
+        <i data-lucide="download" style="width:13px;height:13px"></i>
+        Import Selected
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- HIDDEN FILE INPUT for import -->
+<input type="file" id="importFileHdr" accept=".json" style="display:none"/>
+
+<script src="ui.js"></script>
+
+<!-- Fix: sync badge data-v attribute when JS updates badge text -->
+<script>
+(function(){
+  // Observe tbdg badges and keep data-v in sync so CSS can hide "0"
+  const syncBadge = el => {
+    if(!el) return;
+    const v = el.textContent.trim();
+    el.dataset.v = v;
+  };
+  ['atbdg','authtbdg'].forEach(id => {
+    const el = document.getElementById(id);
+    if(!el) return;
+    syncBadge(el);
+    new MutationObserver(() => syncBadge(el)).observe(el, {childList:true, characterData:true, subtree:true});
+  });
+})();
+</script>
+</body>
+</html>
